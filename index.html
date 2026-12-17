@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZUMA — женская обувь</title>
+<meta name="claude:search" content="Приложение-витрина магазина женской обуви ZUMA: каталог с фильтрами по виду обуви, сезону, размеру, скидкам и рассрочке. Покупатель ищет, сортирует, добавляет в избранное и корзину, выбирает размер и видит платёж в месяц. Бордовый фирменный цвет, фотографии обуви в карточках, как в интернет-магазине.">
+<script>{/* Мини-приложение: ?app=tg — Telegram, ?app=max — MAX. Библиотека мессенджера грузится только там. */
+const s={tg:'https://telegram.org/js/telegram-web-app.js',max:'https://st.max.ru/js/max-web-app.js'}[new URLSearchParams(location.search).get('app')];
+if(s)document.write('<script src="'+s+'"><\/script>')}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#140e10);--ink:light-dark(#1d1216,#f4eaed);--mut:light-dark(#6e5c62,#b9a6ac);
+--soft:light-dark(#f7eef0,#22181b);--line:light-dark(#ead9de,#3a2a2f);
+--brand:light-dark(#6b0f2a,#7d1834);--on:#fff;--acc:light-dark(#e0115f,#ff4f8b);--ok:light-dark(#1f6b55,#5cc7a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.logo{font-family:Unbounded,Manrope,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--brand);color:var(--on);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:12px;min-height:64px}
+.logo{font-size:28px;letter-spacing:.04em;font-weight:700}
+.logo small{display:block;font:600 11px Manrope,sans-serif;letter-spacing:0;opacity:.8}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border-radius:999px;padding:0 14px;max-width:520px;margin-inline:auto}
+.search input{flex:1;background:none;border:0;color:#fff;font-size:16px;height:42px;outline:none}
+.search input::placeholder{color:rgba(255,255,255,.7)}
+.ib{position:relative;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center}
+.ib b{position:absolute;top:-2px;right:-2px;background:var(--acc);color:#fff;font-size:11px;min-width:19px;height:19px;border-radius:10px;display:grid;place-items:center;padding:0 4px}
+.ib b:empty{display:none}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.promo{background:var(--brand);color:var(--on);border-top:1px solid rgba(255,255,255,.15)}
+.promo .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:24px;padding-block:28px 0}
+.promo h1{font-size:clamp(30px,5vw,50px)}
+.promo p{margin:12px 0 18px;max-width:46ch;opacity:.9}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:24px}
+.pills button{border:1px solid rgba(255,255,255,.5);background:none;color:#fff;border-radius:999px;padding:10px 16px;min-height:44px}
+.pills button:hover{background:rgba(255,255,255,.14)}
+.promo .art{align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-bottom:24px}.art button{border:0;padding:0;border-radius:16px;overflow:hidden;aspect-ratio:1/1;background:none}.art img{width:100%;height:100%;object-fit:cover;display:block}
+.promo .art svg{display:block;width:100%;height:auto;max-height:260px}
+main.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:28px;padding-block:24px 48px}
+aside .g{border-bottom:1px solid var(--line);padding:14px 0}
+aside h3{font:700 15px Manrope,sans-serif;margin-bottom:10px;display:flex;justify-content:space-between}
+aside h3 button{border:0;background:none;color:var(--acc);font-size:13px;padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 13px;min-height:40px;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sizes .chip{border-radius:10px;padding:8px 0}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:15px}
+.sw input{appearance:none;width:46px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw input:checked{background:var(--acc)}.sw input:checked::after{left:23px}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.rng{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px}
+.tools h2{font-size:24px;margin-right:auto}
+.tools h2 span{font:600 15px Manrope,sans-serif;color:var(--mut);margin-left:8px}
+select{height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px}
+.fbtn{display:none;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 14px;align-items:center;gap:8px}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.active:empty{display:none}
+.active button{border:0;background:var(--soft);border-radius:999px;padding:6px 12px;font-size:13px;min-height:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:6px}
+.pic{position:relative;width:100%;border:0;padding:0;border-radius:16px;background:var(--soft);aspect-ratio:1/1;display:grid;place-items:center;overflow:hidden}
+.pic svg{width:86%;height:auto;transition:transform .3s}
+.card:hover .pic svg{transform:scale(1.05) rotate(-2deg)}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.card:hover .pic img{transform:scale(1.04)}
+
+.ask{font-size:13px;color:var(--mut)}
+.tags{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.tag{font:700 12px Manrope,sans-serif;border-radius:6px;padding:3px 7px;background:var(--acc);color:#fff}
+.tag.n{background:var(--ink);color:var(--bg)}.tag.r{background:var(--ok);color:#fff}
+.fav{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;border-radius:50%;background:none;display:grid;place-items:center;color:var(--ink)}
+.fav[aria-pressed=true] svg{fill:var(--acc);stroke:var(--acc)}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:19px}.price s{color:var(--mut);font-size:14px}
+.price .d{color:var(--acc);font-weight:700}
+.card h3{font:600 15px/1.3 Manrope,sans-serif}
+.meta{font-size:13px;color:var(--mut)}
+.inst{font-size:13px;color:var(--ok);font-weight:700}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;background:var(--soft);border-radius:16px}
+.btn{border:0;background:var(--brand);color:#fff;border-radius:12px;min-height:48px;padding:0 20px;font-weight:700;font-size:16px}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);border-radius:20px;width:min(860px,calc(100% - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(20,8,12,.55)}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;border-radius:50%;background:var(--soft);font-size:22px;line-height:1;z-index:2}
+.pd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pd .pic{border-radius:0;aspect-ratio:auto;min-height:320px}
+.pd .in{padding:28px 24px;display:flex;flex-direction:column;gap:12px}
+.pd h2{font-size:24px;padding-right:40px}
+.pd .price b{font-size:26px}
+.box{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.box b{color:var(--ok)}
+.terms{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+.side{margin:0 0 0 auto;height:100%;max-height:100%;border-radius:20px 0 0 20px;width:min(440px,100%)}
+.side .in{padding:24px 20px;display:flex;flex-direction:column;gap:14px;min-height:100%}
+.side h2{font-size:22px}
+.li{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.li .pic{border-radius:10px;width:72px}
+.li h3{font:600 14px/1.3 Manrope,sans-serif}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:36px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600}
+label.f input,label.f select{height:46px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:16px;font-weight:400}
+.pay{display:grid;gap:8px}
+label.r{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px;cursor:pointer}
+label.r:has(input:checked){border-color:var(--acc);background:var(--soft)}
+label.r input{accent-color:var(--acc);width:20px;height:20px}
+.btn.wa{display:flex;align-items:center;justify-content:center;text-decoration:none;background:#1f8f4e}
+.btn.wa[aria-disabled]{opacity:.45;cursor:not-allowed}
+.done{background:var(--soft);border-radius:14px;padding:18px;text-align:center}
+.note{font-size:13px;color:var(--mut)}
+footer{background:var(--brand);color:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-block:22px;font-size:14px}
+.fhead,.fshow{display:none}
+@media(max-width:900px){
+ main.wrap{grid-template-columns:minmax(0,1fr)}
+ .fbtn{display:flex}
+ aside{display:none}
+ body.fo aside{display:block;position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;padding:0 16px 90px}
+ body.fo .fhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:14px 0;z-index:1}
+ body.fo .fshow{display:block;position:fixed;left:16px;right:16px;bottom:16px}
+ body.fo{overflow:hidden}
+ .pd{grid-template-columns:minmax(0,1fr)}.pd .pic{min-height:220px}
+}
+@media(max-width:600px){
+ .promo .wrap{grid-template-columns:minmax(0,1fr)}.promo .art{display:none}
+ .bar{flex-wrap:wrap;padding-block:8px}.search{order:3;flex-basis:100%;max-width:none}
+ .logo{margin-right:auto}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .price b{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+ <div class="logo">ZUMA<small>женская обувь</small></div>
+ <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Поиск: сапоги, лоферы, бордо…" aria-label="Поиск"></label>
+ <button class="ib" id="favBtn" aria-label="Избранное"><svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg><b id="favN"></b></button>
+ <button class="ib" id="cartBtn" aria-label="Корзина"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="cartN"></b></button>
+</div></header>
+
+<section class="promo"><div class="wrap">
+ <div>
+  <h1>Женская обувь ZUMA</h1>
+  <p>Подберите пару по виду, сезону и размеру.</p>
+  <div class="pills" id="pills"></div>
+ </div>
+ <div class="art" id="art"></div>
+</div></section>
+
+<main class="wrap">
+ <aside id="filters">
+  <div class="fhead"><h2 style="font-size:22px">Фильтры</h2><button class="x" style="position:static" id="fclose" aria-label="Закрыть">×</button></div>
+  <div class="g"><h3>Вид обуви <button data-clr="t">сбросить</button></h3><div class="chips" id="fT"></div></div>
+  <div class="g"><h3>Сезон <button data-clr="s">сбросить</button></h3><div class="chips" id="fS"></div></div>
+  <div class="g"><h3>Размер (RU) <button data-clr="z">сбросить</button></h3><div class="sizes" id="fZ"></div></div>
+  <div class="g"><h3>Скидки</h3><div class="chips" id="fD"></div></div>
+  <div class="g"><h3>Рассрочка</h3>
+   <label class="sw">Только в рассрочку<input type="checkbox" id="fI"></label>
+   <div class="chips" id="fM"></div>
+  </div>
+  <div class="g"><h3>Цена до</h3><input type="range" id="fP" step="500" aria-label="Цена до"><div class="rng"><span id="fPmin"></span><b id="fPv"></b></div></div>
+  <div class="g"><label class="sw">Только избранное<input type="checkbox" id="fF"></label></div>
+  <button class="btn alt" id="reset" style="width:100%;margin-top:14px">Сбросить все фильтры</button>
+  <button class="btn fshow" id="fshow"></button>
+ </aside>
+ <section>
+  <div class="tools">
+   <h2>Каталог<span id="cnt"></span></h2>
+   <button class="fbtn" id="fopen"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Фильтры <b id="fN"></b></button>
+   <select id="sort" aria-label="Сортировка">
+    <option value="pop">Сначала популярные</option>
+    <option value="asc">Сначала дешевле</option>
+    <option value="desc">Сначала дороже</option>
+    <option value="disc">По размеру скидки</option>
+    <option value="new">Сначала новинки</option>
+   </select>
+  </div>
+  <div class="active" id="act"></div>
+  <div class="grid" id="grid"></div>
+ </section>
+</main>
+
+<footer><div class="wrap"><b class="logo" style="font-size:18px">ZUMA</b><span>Женская обувь</span></div></footer>
+
+<dialog id="pd"></dialog>
+<dialog id="cart" class="side"></dialog>
+
+<script>
+{
+const T={pump:'Туфли',boot:'Сапоги',ankle:'Ботильоны',sneak:'Кроссовки',loafer:'Лоферы',sandal:'Босоножки',flat:'Балетки'};
+const S={winter:'Зима',demi:'Демисезон',summer:'Лето',all:'Всесезон'};
+const D={all:'Все',sale:'Со скидкой',d30:'От 30%',d50:'От 50%'};
+const M=[4,6,10];
+const SZ=[35,36,37,38,39,40,41,42,43];
+// Номер WhatsApp продавца: только цифры с кодом страны, например 79991234567
+const WA='79287167883';
+const DEL={shop:'Самовывоз',courier:'Доставка курьером',point:'Пункт выдачи'};
+const PAY={card:'Картой или переводом',inst:'В рассрочку',cash:'Наличными при получении'};
+// Мессенджер, в котором открыто мини-приложение (или null в обычном браузере)
+const TG=window.Telegram?.WebApp?.initData!==undefined?window.Telegram.WebApp:null;
+const MX=!TG&&window.WebApp?.openLink?window.WebApp:null;
+const HOST=TG||MX;
+try{
+ if(TG){TG.ready();TG.expand();TG.setHeaderColor?.('#6b0f2a');
+  if(TG.colorScheme)document.documentElement.dataset.theme=TG.colorScheme;
+  TG.onEvent?.('themeChanged',()=>document.documentElement.dataset.theme=TG.colorScheme)}
+ if(MX)MX.ready?.();
+}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// [название, вид, сезон, цена, скидка %, рассрочка мес (0 — нет), цвет, hex, размеры, материал, новинка]
+const RAW=[];
+const P=RAW.map((r,i)=>{const[a,b]=r[8].split('-').map(Number),sizes=[];for(let s=a;s<=b;s++)sizes.push(s);
+ const fin=Math.round(r[3]*(1-r[4]/100)/10)*10;
+ return{id:'z'+(i+1),name:r[0],type:r[1],season:r[2],old:r[3],disc:r[4],price:fin,inst:r[5],color:r[6],hex:r[7],sizes,mat:r[9],isNew:!!r[10],pop:(i*37)%24}});
+// Товары магазина с фото (photos\). price:null — цена ещё не указана, sizes:[] — размеры не указаны.
+const REAL=[
+ {name:'Туфли с ремешками, квадратный мыс',type:'pump',season:'demi',color:'шоколад',hex:'#3b2420',mat:'замша',photo:'photos/zuma-001.jpg',price:7500,sizes:[38,39,40,41,42,43]},
+ {name:'Босоножки на плетёной платформе',type:'sandal',season:'summer',color:'чёрный',hex:'#221d20',mat:'',photo:'photos/zuma-002.jpg',price:4500,sizes:[38,39,40,41,42,43]}
+].map((r,i)=>({id:'r'+(i+1),disc:0,price:null,inst:0,sizes:[],isNew:false,pop:-10+i,...r,old:r.price??null}));
+P.unshift(...REAL);
+const byId=id=>P.find(p=>p.id===id);
+const pic=p=>p.photo?`<img src="${p.photo}" alt="${p.name}" loading="lazy">`:shoe(p.type,p.hex);
+const szText=p=>p.sizes.length?p.sizes[0]+'–'+p.sizes.at(-1):'размеры уточняются';
+const rub=n=>n.toLocaleString('ru-RU')+' ₽';
+const mon=p=>Math.ceil(p.price/p.inst);
+
+// ---- рисунки обуви ----
+const dark=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000<140};
+function shoe(t,c){
+ const sole=dark(c)?'#e9e1d8':'#2b2125',st='stroke="rgba(0,0,0,.28)" stroke-width="1.5"';
+ const g={
+ pump:`<path d="M160 100h14l-3 30h-7z" fill="${sole}"/><path d="M14 112C14 100 34 95 60 97l36 3c22 0 38-16 52-36l26-6c6 6 7 14 4 22l-8 22-16 0-20 10C100 124 50 124 16 120z" fill="${c}" ${st}/><path d="M30 104c30-4 60 0 92-4" stroke="rgba(0,0,0,.15)" fill="none" stroke-width="2"/><path d="M12 116c40 8 100 6 136-6l10-6 4 4-12 8c-40 12-100 12-138 4z" fill="${sole}"/>`,
+ boot:`<path d="M158 112h18l-2 20h-14z" fill="${sole}"/><path d="M116 10h54l2 88 4 16H22C12 112 18 98 46 96l60-6 8-24z" fill="${c}" ${st}/><path d="M118 22h50" stroke="rgba(0,0,0,.18)" stroke-width="3"/><path d="M142 14v86" stroke="rgba(0,0,0,.15)" stroke-width="2" stroke-dasharray="4 4"/><path d="M14 114h164v8c-60 6-110 6-162 2z" fill="${sole}"/>`,
+ ankle:`<path d="M158 112h18l-2 20h-14z" fill="${sole}"/><path d="M118 44h50l2 56 4 14H22C12 112 18 98 46 96l60-6z" fill="${c}" ${st}/><path d="M124 50c10 14 10 30 0 42" stroke="rgba(0,0,0,.2)" fill="none" stroke-width="3"/><path d="M14 114h164v8c-60 6-110 6-162 2z" fill="${sole}"/>`,
+ sneak:`<path d="M14 108C14 94 30 88 58 85l36-16c14-6 28-5 40 2l42 6c8 4 10 18 8 31z" fill="${c}" ${st}/><path d="M96 74l8 14M108 70l8 15M120 68l7 15" stroke="${dark(c)?'#fff':'#2b2125'}" stroke-width="3" stroke-linecap="round"/><path d="M40 98c30-2 60 2 90-8" stroke="rgba(0,0,0,.18)" fill="none" stroke-width="3"/><path d="M10 106h178v12c0 6-4 8-10 8H24c-10 0-14-4-14-10z" fill="#f7f4ef" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/><path d="M12 118h174" stroke="rgba(0,0,0,.2)" stroke-width="2"/>`,
+ loafer:`<path d="M166 110h14l-1 14h-12z" fill="${sole}"/><path d="M14 114C14 100 36 92 68 92c30 0 52-8 72-10l38 2c6 8 6 18 4 30z" fill="${c}" ${st}/><path d="M66 94c20 6 44 4 62-6" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="3"/><rect x="84" y="90" width="22" height="9" rx="3" fill="#d6b35a"/><path d="M10 112h174v8c-60 8-116 8-172 4z" fill="${sole}"/>`,
+ sandal:`<path d="M160 98h10l-2 34h-6z" fill="${sole}"/><path d="M12 116c40 6 100 4 136-8l20-10 6 4-20 14c-40 12-100 12-140 6z" fill="${sole}"/><path d="M30 112c4-14 16-18 28-16M40 114c6-14 14-20 24-18" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M140 106c4-24 14-36 30-40" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M120 86c18-2 34 0 48 4" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="166" cy="90" r="4" fill="#d6b35a"/>`,
+ flat:`<path d="M16 114C16 104 36 98 64 100c34 2 70-2 112-6 7 4 8 14 5 22z" fill="${c}" ${st}/><path d="M62 101c30 6 60 2 96-4" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="3"/><path d="M60 98l-8-6 2 10zM60 98l8-7-1 10z" fill="${dark(c)?'#e9e1d8':'#6b0f2a'}"/><path d="M12 112c50 8 110 8 172 0v8c-60 8-120 8-172 0z" fill="${sole}"/>`};
+ return `<svg viewBox="0 0 200 140" aria-hidden="true">${g[t]}</svg>`;
+}
+document.getElementById('art').innerHTML=P.filter(p=>p.photo).slice(0,2).map(p=>`<button data-open="${p.id}" aria-label="${p.name}"><img src="${p.photo}" alt=""></button>`).join('');
+const TYPES=Object.keys(T).filter(k=>P.some(p=>p.type===k)),SEAS=Object.keys(S).filter(k=>P.some(p=>p.season===k));
+const prices=P.map(p=>p.price).filter(Boolean),PMIN=Math.floor(Math.min(...prices)/500)*500,PMAX=Math.ceil(Math.max(...prices)/500)*500;
+{const g=id=>document.getElementById(id);g('fP').min=PMIN;g('fP').max=PMAX;g('fPmin').textContent=rub(PMIN);}
+document.getElementById('pills').innerHTML=TYPES.map(k=>`<button data-p="t:${k}">${T[k]}</button>`).join('')+(P.some(p=>p.disc)?'<button data-p="sale">Со скидкой</button>':'')+(P.some(p=>p.inst)?'<button data-p="inst">В рассрочку</button>':'');
+
+// ---- состояние ----
+const F0=()=>({t:[],s:[],z:[],d:'all',i:false,m:0,max:PMAX,fav:false,q:'',sort:'pop'});
+let st={f:F0(),cart:[],fav:[],form:{},open:null,psize:null,cartOpen:false,done:false};
+const ls={get(k,d){try{return JSON.parse(localStorage.getItem('zuma_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('zuma_'+k,JSON.stringify(v))}catch(e){}}};
+const save=()=>{ls.set('cart',st.cart);ls.set('fav',st.fav);ls.set('f',st.f)};
+const $=id=>document.getElementById(id);
+
+function match(p,f,skip){
+ if(skip!=='t'&&f.t.length&&!f.t.includes(p.type))return false;
+ if(skip!=='s'&&f.s.length&&!f.s.includes(p.season)&&!(p.season==='all'&&f.s.length))return false;
+ if(skip!=='z'&&f.z.length&&!f.z.some(z=>p.sizes.includes(z)))return false;
+ if(f.d==='sale'&&!p.disc)return false;
+ if(f.d==='d30'&&p.disc<30)return false;
+ if(f.d==='d50'&&p.disc<50)return false;
+ if(f.i&&!p.inst)return false;
+ if(f.m&&p.inst<f.m)return false;
+ if(p.price>f.max)return false;
+ if(f.fav&&!st.fav.includes(p.id))return false;
+ if(f.q){const q=f.q.toLowerCase();if(![p.name,T[p.type],S[p.season],p.color,p.mat].join(' ').toLowerCase().includes(q))return false}
+ return true;
+}
+const sorts={pop:(a,b)=>a.pop-b.pop,asc:(a,b)=>(a.price??1e9)-(b.price??1e9),desc:(a,b)=>(b.price??-1)-(a.price??-1),disc:(a,b)=>b.disc-a.disc,new:(a,b)=>b.isNew-a.isNew||a.pop-b.pop};
+const ico={heart:'<svg class="i" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg>'};
+const chip=(k,v,lab,on,n)=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${on}">${lab}${n!=null?` <span style="opacity:.6">${n}</span>`:''}</button>`;
+
+function renderFilters(){
+ const f=st.f;
+ $('fT').innerHTML=TYPES.map(k=>chip('t',k,T[k],f.t.includes(k),P.filter(p=>p.type===k&&match(p,f,'t')).length)).join('');
+ $('fS').innerHTML=SEAS.map(k=>chip('s',k,S[k],f.s.includes(k),P.filter(p=>p.season===k&&match(p,f,'s')).length)).join('');
+ $('fZ').innerHTML=SZ.filter(z=>P.some(p=>p.sizes.includes(z))).map(z=>chip('z',z,z,f.z.includes(z))).join('');
+ $('fD').innerHTML=Object.keys(D).map(k=>chip('d',k,D[k],f.d===k)).join('');
+ $('fM').innerHTML=f.i?M.map(m=>chip('m',m,'от '+m+' мес',f.m===m)).join(''):'';
+ $('fI').checked=f.i;$('fF').checked=f.fav;$('fP').value=f.max;$('fPv').textContent=rub(f.max);
+ $('q').value=f.q;$('sort').value=f.sort;
+}
+function activeList(){
+ const f=st.f,a=[];
+ f.t.forEach(v=>a.push(['t',v,T[v]]));f.s.forEach(v=>a.push(['s',v,S[v]]));f.z.forEach(v=>a.push(['z',v,'Размер '+v]));
+ if(f.d!=='all')a.push(['d','all',D[f.d]]);if(f.i)a.push(['i',0,f.m?'Рассрочка от '+f.m+' мес':'В рассрочку']);
+ if(f.max<PMAX)a.push(['max',0,'До '+rub(f.max)]);if(f.fav)a.push(['fav',0,'Избранное']);if(f.q)a.push(['q',0,'«'+f.q+'»']);
+ return a;
+}
+function card(p){
+ const fav=st.fav.includes(p.id);
+ return `<article class="card"><div style="position:relative"><button class="pic" data-open="${p.id}" aria-label="${p.name}">${pic(p)}</button>
+ <div class="tags">${p.disc?`<span class="tag">−${p.disc}%</span>`:''}${p.isNew?'<span class="tag n">Новинка</span>':''}${p.inst?`<span class="tag r">0% · ${p.inst} мес</span>`:''}</div>
+ <button class="fav" data-fav="${p.id}" aria-pressed="${fav}" aria-label="В избранное">${ico.heart}</button></div>
+ <div class="price">${p.price?`<b>${rub(p.price)}</b>${p.disc?`<s>${rub(p.old)}</s>`:''}`:'<b>Цена по запросу</b>'}</div>
+ ${p.inst?`<div class="inst">${rub(mon(p))} × ${p.inst} мес без переплаты</div>`:''}
+ <h3>${p.name}</h3><div class="meta">${T[p.type]} · ${S[p.season]} · ${szText(p)}</div></article>`;
+}
+function render(){
+ const f=st.f,list=P.filter(p=>match(p,f)).sort(sorts[f.sort]);
+ renderFilters();
+ $('grid').innerHTML=list.length?list.map(card).join(''):`<div class="empty"><h3 style="font-size:20px;margin-bottom:8px">Ничего не нашлось</h3><p>Попробуйте убрать часть фильтров.</p><button class="btn" data-reset>Сбросить фильтры</button></div>`;
+ $('cnt').textContent=list.length+' '+plural(list.length,['модель','модели','моделей']);
+ const a=activeList();
+ $('act').innerHTML=a.map(([k,v,l])=>`<button data-rm="${k}" data-v="${v}" aria-label="Убрать фильтр ${l}">${l} ×</button>`).join('');
+ $('fN').textContent=a.length||'';
+ $('fshow').textContent='Показать '+list.length+' '+plural(list.length,['модель','модели','моделей']);
+ $('favN').textContent=st.fav.length||'';
+ $('cartN').textContent=st.cart.reduce((s,c)=>s+c.qty,0)||'';
+ save();
+}
+const plural=(n,w)=>w[n%10===1&&n%100!==11?0:n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?1:2];
+
+// ---- карточка товара ----
+function openProduct(id){
+ const p=byId(id);if(!p)return;st.open=id;if(!p.sizes.includes(st.psize))st.psize=null;
+ const fav=st.fav.includes(p.id),sz=st.psize;
+ $('pd').innerHTML=`<button class="x" data-close aria-label="Закрыть">×</button><div class="pd">
+ <div class="pic">${pic(p)}<div class="tags">${p.disc?`<span class="tag">−${p.disc}%</span>`:''}${p.isNew?'<span class="tag n">Новинка</span>':''}</div></div>
+ <div class="in"><div class="meta">${T[p.type]} · ${S[p.season]}</div><h2>${p.name}</h2>
+ <div class="price">${p.price?`<b>${rub(p.price)}</b>${p.disc?`<s>${rub(p.old)}</s><span class="d">выгода ${rub(p.old-p.price)}</span>`:''}`:'<b>Цена по запросу</b>'}</div>
+ ${!p.price?'<div class="box">Цену и наличие размеров уточните у продавца.</div>':p.inst?`<div class="box">Рассрочка 0%: <b>${rub(mon(p))} в месяц</b> × ${p.inst} мес. Без первого взноса и переплаты.
+  <div class="terms">${M.filter(m=>m<=p.inst).map(m=>`<span class="chip" style="min-height:0">${m} мес — ${rub(Math.ceil(p.price/m))}</span>`).join('')}</div></div>`:'<div class="box">Для этой модели рассрочка недоступна — оплата картой или при получении.</div>'}
+ <div><b style="font-size:15px">Размер (RU)</b><div class="sizes" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(48px,1fr))">${SZ.map(z=>`<button class="chip" data-psize="${z}" aria-pressed="${sz===z}" ${p.sizes.includes(z)?'':'disabled style="opacity:.3;text-decoration:line-through"'}>${z}</button>`).join('')}</div></div>
+ <div class="meta">Цвет: ${p.color} · Материал: ${p.mat||'уточняется'}</div>
+ <div class="row"><button class="btn" data-add="${p.id}" ${sz&&p.price?'':'disabled'}>${!p.price?'Скоро в продаже':sz?'В корзину · размер '+sz:'Выберите размер'}</button><button class="btn alt" data-fav="${p.id}" aria-pressed="${fav}" style="flex:none;width:52px;padding:0" aria-label="В избранное">${ico.heart.replace('class="i"',`class="i" style="${fav?'fill:var(--acc);stroke:var(--acc)':''}"`)}</button></div>
+ </div></div>`;
+ if(!$('pd').open)$('pd').showModal();
+}
+
+// ---- корзина ----
+function openCart(){
+ st.cartOpen=true;
+ const items=st.cart.map(c=>({...c,p:byId(c.id)})).filter(c=>c.p);
+ const sum=items.reduce((s,c)=>s+c.p.price*c.qty,0),old=items.reduce((s,c)=>s+c.p.old*c.qty,0);
+ const instMax=items.length?Math.min(...items.map(c=>c.p.inst)):0;
+ const fm=st.form;
+ if(fm.pay==='inst'&&!instMax)fm.pay='card';
+ $('cart').innerHTML=`<div class="in"><button class="x" data-close aria-label="Закрыть">×</button><h2>Корзина</h2>
+ ${st.done?`<div class="done"><h3 style="font-size:20px;margin-bottom:6px">Заказ принят</h3><p>Это демо-версия: заказ никуда не отправлен, оплата не списывается.</p><button class="btn" data-close>Продолжить покупки</button></div>`:
+ !items.length?`<div class="done"><p>Корзина пуста. Выберите модель и размер в каталоге.</p><button class="btn" data-close>В каталог</button></div>`:
+ items.map(c=>`<div class="li"><div class="pic">${pic(c.p)}</div><div><h3>${c.p.name}</h3><div class="meta">Размер ${c.size} · ${rub(c.p.price)}</div></div>
+  <div class="qty"><button data-q="${c.id}|${c.size}|-1" aria-label="Меньше">−</button><b>${c.qty}</b><button data-q="${c.id}|${c.size}|1" aria-label="Больше">+</button></div></div>`).join('')+
+ `${old>sum?`<div class="tot" style="font-size:15px;color:var(--acc)"><span>Скидка</span><span>−${rub(old-sum)}</span></div>`:''}
+ <div class="tot"><span>Итого</span><span>${rub(sum)}</span></div>
+ <form id="order" class="pay">
+  <label class="f">Ваше имя<input id="cname" autocomplete="name" value="${esc(fm.cname)}"></label>
+  <label class="f">Получение<select id="cdel">${Object.entries(DEL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>
+  <b style="font-size:15px">Оплата</b>
+  <label class="r"><input type="radio" name="pay" value="card" ${fm.pay!=='inst'&&fm.pay!=='cash'?'checked':''}>${PAY.card} · ${rub(sum)}</label>
+  <label class="r" style="${instMax?'':'opacity:.45'}"><input type="radio" name="pay" value="inst" ${fm.pay==='inst'?'checked':''} ${instMax?'':'disabled'}>${instMax?`${PAY.inst} 0% · ${rub(Math.ceil(sum/instMax))} × ${instMax} мес`:'Рассрочка недоступна для части товаров'}</label>
+  <label class="r"><input type="radio" name="pay" value="cash" ${fm.pay==='cash'?'checked':''}>${PAY.cash}</label>
+  <label class="f">Комментарий<input id="cnote" value="${esc(fm.cnote)}" placeholder="Например: удобно забрать в субботу"></label>
+  <a class="btn wa" id="wa" target="_blank" rel="noopener"></a>
+  <p class="note" id="waNote">Откроется WhatsApp с готовым сообщением — нажмите «Отправить». Продавец подтвердит наличие и детали.</p>
+ </form>`}</div>`;
+ if($('cdel'))$('cdel').value=fm.cdel||'shop';
+ updWa();
+ if(!$('cart').open)$('cart').showModal();
+}
+function waText(){
+ const items=st.cart.map(c=>({...c,p:byId(c.id)})).filter(c=>c.p),fm=st.form;
+ const sum=items.reduce((s,c)=>s+c.p.price*c.qty,0),instMax=items.length?Math.min(...items.map(c=>c.p.inst)):0;
+ const pay=fm.pay==='inst'&&instMax?`${PAY.inst} на ${instMax} мес (${rub(Math.ceil(sum/instMax))}/мес)`:PAY[fm.pay]||PAY.card;
+ return ['Здравствуйте! Хочу заказать в ZUMA:',
+  ...items.map((c,i)=>`${i+1}. ${c.p.name} — размер ${c.size} — ${c.qty} шт × ${rub(c.p.price)}`),
+  `Итого: ${rub(sum)}`,`Получение: ${DEL[fm.cdel]||DEL.shop}`,`Оплата: ${pay}`,
+  fm.cname?`Имя: ${fm.cname}`:'',fm.cnote?`Комментарий: ${fm.cnote}`:''].filter(Boolean).join('\n');
+}
+function updWa(){
+ const a=$('wa');if(!a)return;
+ if(WA){a.href='https://wa.me/'+WA+'?text='+encodeURIComponent(waText());a.textContent='Отправить заказ в WhatsApp';a.removeAttribute('aria-disabled')}
+ else{a.removeAttribute('href');a.textContent='Номер WhatsApp ещё не указан';a.setAttribute('aria-disabled','true')}
+}
+function addToCart(id,size){const c=st.cart.find(c=>c.id===id&&c.size===size);if(c)c.qty++;else st.cart.push({id,size,qty:1});st.done=false}
+
+// ---- события ----
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset,f=st.f;
+ if(d.k){const v=d.k==='z'||d.k==='m'?+d.v:d.v;
+  if(d.k==='d')f.d=v;else if(d.k==='m')f.m=f.m===v?0:v;else{const a=f[d.k];a.includes(v)?a.splice(a.indexOf(v),1):a.push(v)}render()}
+ else if(d.clr){f[d.clr]=[];render()}
+ else if(d.rm){const k=d.rm;if(k==='t'||k==='s')f[k]=f[k].filter(x=>x!==d.v);else if(k==='z')f.z=f.z.filter(x=>x!==+d.v);else if(k==='d')f.d='all';else if(k==='i'){f.i=false;f.m=0}else if(k==='max')f.max=PMAX;else if(k==='fav')f.fav=false;else if(k==='q')f.q='';render()}
+ else if(d.p){const n=F0();n.sort=f.sort;if(d.p.startsWith('t:'))n.t=[d.p.slice(2)];if(d.p==='sale')n.d='sale';if(d.p==='inst')n.i=true;st.f=n;render();document.querySelector('main').scrollIntoView({behavior:'smooth'})}
+ else if(d.open)openProduct(d.open);
+ else if(d.fav){const i=st.fav.indexOf(d.fav);i<0?st.fav.push(d.fav):st.fav.splice(i,1);render();if($('pd').open)openProduct(st.open)}
+ else if(d.psize){st.psize=+d.psize;openProduct(st.open)}
+ else if(d.add){addToCart(d.add,st.psize);render();$('pd').close();openCart()}
+ else if(d.q){const[id,s,dq]=d.q.split('|');const c=st.cart.find(c=>c.id===id&&c.size===+s);if(c){c.qty+=+dq;if(c.qty<1)st.cart.splice(st.cart.indexOf(c),1)}render();openCart()}
+ else if('close' in d){b.closest('dialog').close()}
+ else if('reset' in d||b.id==='reset'){st.f=F0();render()}
+});
+$('fI').onchange=e=>{st.f.i=e.target.checked;if(!st.f.i)st.f.m=0;render()};
+$('fF').onchange=e=>{st.f.fav=e.target.checked;render()};
+$('fP').oninput=e=>{st.f.max=+e.target.value;render()};
+$('q').oninput=e=>{st.f.q=e.target.value.trim();render()};
+$('sort').onchange=e=>{st.f.sort=e.target.value;render()};
+$('favBtn').onclick=()=>{st.f.fav=!st.f.fav;render();document.querySelector('main').scrollIntoView({behavior:'smooth'})};
+$('cartBtn').onclick=openCart;
+$('fopen').onclick=()=>document.body.classList.add('fo');
+$('fclose').onclick=$('fshow').onclick=()=>document.body.classList.remove('fo');
+$('pd').addEventListener('close',()=>{st.open=null});
+$('cart').addEventListener('close',()=>{st.cartOpen=false;st.done=false});
+for(const dl of[$('pd'),$('cart')])dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
+const keepForm=e=>{const t=e.target;if(t.id)st.form[t.id]=t.value;if(t.name==='pay')st.form.pay=t.value;ls.set('form',{cname:st.form.cname,cdel:st.form.cdel});updWa()};
+$('cart').addEventListener('input',keepForm);
+$('cart').addEventListener('change',keepForm);
+$('cart').addEventListener('submit',e=>e.preventDefault());
+$('cart').addEventListener('click',e=>{if(e.target.id==='wa'&&WA&&HOST?.openLink){e.preventDefault();try{HOST.openLink(e.target.href)}catch(x){location.href=e.target.href}}
+ if(e.target.id==='wa'&&WA)$('waNote').textContent='Сообщение открыто в WhatsApp. Если не отправили — нажмите кнопку ещё раз. После подтверждения продавцом корзину можно очистить.'});
+
+function start(d){
+ st.form={...ls.get('form',{})};
+ st.cart=ls.get('cart',[]).filter(c=>byId(c.id));st.fav=ls.get('fav',[]).filter(byId);st.f={...F0(),...ls.get('f',{})};
+ st.f.t=st.f.t.filter(k=>TYPES.includes(k));st.f.s=st.f.s.filter(k=>SEAS.includes(k));st.f.max=Math.min(st.f.max,PMAX);
+ if(d&&d.f){Object.assign(st,d)}
+ render();
+ if(st.open)openProduct(st.open);else if(st.cartOpen)openCart();
+}
+window.claude?.hot?.snapshot?.(()=>({f:st.f,cart:st.cart,fav:st.fav,form:st.form,open:st.open,psize:st.psize,cartOpen:st.cartOpen}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
