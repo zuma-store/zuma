@@ -75,6 +75,22 @@ select{height:44px;border:1px solid var(--line);border-radius:10px;background:va
 .card:hover .pic img{transform:scale(1.04)}
 
 .ask{font-size:13px;color:var(--mut)}
+.desc{margin:0;font-size:15px;white-space:normal}
+.adm{width:min(560px,100%)}
+.adm .in{gap:12px}
+.adm .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.adm textarea{min-height:90px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:10px 12px;font:16px/1.45 Manrope,sans-serif;color:var(--ink);resize:vertical}
+.adm .ar{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.adm .ar .pic{width:56px;border-radius:8px}
+.adm .ar h3{font:600 14px/1.3 Manrope,sans-serif}
+.adm .ar .row{flex-wrap:nowrap;gap:6px}
+.adm .sm{min-height:40px;padding:0 12px;font-size:14px;border-radius:10px}
+.adm .warn{background:#b3261e}
+.adm canvas{width:100%;border-radius:12px;background:var(--soft);touch-action:none;display:block;cursor:crosshair}
+.adm .msg{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px}
+.adm .msg.err{color:#b3261e}
+.adm .file{position:relative;overflow:hidden}
+.adm .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .tags{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .tag{font:700 12px Manrope,sans-serif;border-radius:6px;padding:3px 7px;background:var(--acc);color:#fff}
 .tag.n{background:var(--ink);color:var(--bg)}.tag.r{background:var(--ok);color:#fff}
@@ -198,14 +214,16 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
 
 <dialog id="pd"></dialog>
 <dialog id="cart" class="side"></dialog>
+<dialog id="adm" class="side adm"></dialog>
 
-<script>
+<script type="module">
 {
 const T={pump:'Туфли',boot:'Сапоги',ankle:'Ботильоны',sneak:'Кроссовки',loafer:'Лоферы',sandal:'Босоножки',flat:'Балетки'};
 const S={winter:'Зима',demi:'Демисезон',summer:'Лето',all:'Всесезон'};
 const D={all:'Все',sale:'Со скидкой',d30:'От 30%',d50:'От 50%'};
 const M=[4,6,10];
 const SZ=[35,36,37,38,39,40,41,42,43];
+const SZALL=[33,34,35,36,37,38,39,40,41,42,43,44,45];
 // Номер WhatsApp продавца: только цифры с кодом страны, например 79991234567
 const WA='79287167883';
 const DEL={shop:'Самовывоз',courier:'Доставка курьером',point:'Пункт выдачи'};
@@ -221,19 +239,20 @@ try{
  if(MX)MX.ready?.();
 }catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-// [название, вид, сезон, цена, скидка %, рассрочка мес (0 — нет), цвет, hex, размеры, материал, новинка]
-const RAW=[];
-const P=RAW.map((r,i)=>{const[a,b]=r[8].split('-').map(Number),sizes=[];for(let s=a;s<=b;s++)sizes.push(s);
- const fin=Math.round(r[3]*(1-r[4]/100)/10)*10;
- return{id:'z'+(i+1),name:r[0],type:r[1],season:r[2],old:r[3],disc:r[4],price:fin,inst:r[5],color:r[6],hex:r[7],sizes,mat:r[9],isNew:!!r[10],pop:(i*37)%24}});
-// Товары магазина с фото (photos\). price:null — цена ещё не указана, sizes:[] — размеры не указаны.
-const REAL=[
- {name:'Туфли с ремешками, квадратный мыс',type:'pump',season:'demi',color:'шоколад',hex:'#3b2420',mat:'замша',photo:'photos/zuma-001.jpg',price:7500,sizes:[38,39,40,41,42,43]},
- {name:'Босоножки на плетёной платформе',type:'sandal',season:'summer',color:'чёрный',hex:'#221d20',mat:'',photo:'photos/zuma-002.jpg',price:4500,sizes:[38,39,40,41,42,43]}
-].map((r,i)=>({id:'r'+(i+1),disc:0,price:null,inst:0,sizes:[],isNew:false,pop:-10+i,...r,old:r.price??null}));
-P.unshift(...REAL);
+// Товары — в products.json (их добавляет админ в приложении). Фото: photos/<photo>.jpg — готовое на едином фоне,
+// photos/original/<photo>.jpg — исходник (показывается, пока GitHub меняет фон).
+const SRC=await fetch('products.json?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+const P=(Array.isArray(SRC)?SRC:[]).filter(r=>r&&r.name&&!r.hidden).map((r,i)=>{
+ const price=+r.price||null,disc=Math.min(90,Math.max(0,+r.disc||0));
+ return{id:String(r.id||'p'+i),raw:String(r.name),name:esc(r.name),type:T[r.type]?r.type:'pump',season:S[r.season]?r.season:'all',
+  old:price,disc,price:price&&Math.round(price*(1-disc/100)/10)*10,inst:[4,6,10].includes(+r.inst)?+r.inst:0,
+  sizes:(r.sizes||[]).map(Number).filter(Boolean).sort((a,b)=>a-b),color:esc(r.color),mat:esc(r.mat),desc:esc(r.desc).replace(/\n/g,'<br>'),
+  isNew:!!r.isNew,hex:'#3b2420',pop:i,photo:/^[\w-]+$/.test(r.photo||'')?r.photo:''}});
+for(const z of P.flatMap(p=>p.sizes))if(!SZ.includes(z))SZ.push(z);SZ.sort((a,b)=>a-b);
 const byId=id=>P.find(p=>p.id===id);
-const pic=p=>p.photo?`<img src="${p.photo}" alt="${p.name}" loading="lazy">`:shoe(p.type,p.hex);
+const pic=p=>p.photo?`<img src="photos/${p.photo}.jpg" data-orig="photos/original/${p.photo}.jpg" alt="${p.name}" loading="lazy">`:shoe(p.type,p.hex);
+// пока фон не заменён, показываем исходное фото
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.dataset.orig&&!i.dataset.f){i.dataset.f=1;i.src=i.dataset.orig}},true);
 const szText=p=>p.sizes.length?p.sizes[0]+'–'+p.sizes.at(-1):'размеры уточняются';
 const rub=n=>n.toLocaleString('ru-RU')+' ₽';
 const mon=p=>Math.ceil(p.price/p.inst);
@@ -252,9 +271,9 @@ function shoe(t,c){
  flat:`<path d="M16 114C16 104 36 98 64 100c34 2 70-2 112-6 7 4 8 14 5 22z" fill="${c}" ${st}/><path d="M62 101c30 6 60 2 96-4" stroke="rgba(0,0,0,.25)" fill="none" stroke-width="3"/><path d="M60 98l-8-6 2 10zM60 98l8-7-1 10z" fill="${dark(c)?'#e9e1d8':'#6b0f2a'}"/><path d="M12 112c50 8 110 8 172 0v8c-60 8-120 8-172 0z" fill="${sole}"/>`};
  return `<svg viewBox="0 0 200 140" aria-hidden="true">${g[t]}</svg>`;
 }
-document.getElementById('art').innerHTML=P.filter(p=>p.photo).slice(0,2).map(p=>`<button data-open="${p.id}" aria-label="${p.name}"><img src="${p.photo}" alt=""></button>`).join('');
+document.getElementById('art').innerHTML=P.filter(p=>p.photo).slice(0,2).map(p=>`<button data-open="${p.id}" aria-label="${p.name}">${pic(p)}</button>`).join('');
 const TYPES=Object.keys(T).filter(k=>P.some(p=>p.type===k)),SEAS=Object.keys(S).filter(k=>P.some(p=>p.season===k));
-const prices=P.map(p=>p.price).filter(Boolean),PMIN=Math.floor(Math.min(...prices)/500)*500,PMAX=Math.ceil(Math.max(...prices)/500)*500;
+const prices=P.map(p=>p.price).filter(Boolean),PMIN=prices.length?Math.floor(Math.min(...prices)/500)*500:0,PMAX=prices.length?Math.ceil(Math.max(...prices)/500)*500:500;
 {const g=id=>document.getElementById(id);g('fP').min=PMIN;g('fP').max=PMAX;g('fPmin').textContent=rub(PMIN);}
 document.getElementById('pills').innerHTML=TYPES.map(k=>`<button data-p="t:${k}">${T[k]}</button>`).join('')+(P.some(p=>p.disc)?'<button data-p="sale">Со скидкой</button>':'')+(P.some(p=>p.inst)?'<button data-p="inst">В рассрочку</button>':'');
 
@@ -335,7 +354,8 @@ function openProduct(id){
  ${!p.price?'<div class="box">Цену и наличие размеров уточните у продавца.</div>':p.inst?`<div class="box">Рассрочка 0%: <b>${rub(mon(p))} в месяц</b> × ${p.inst} мес. Без первого взноса и переплаты.
   <div class="terms">${M.filter(m=>m<=p.inst).map(m=>`<span class="chip" style="min-height:0">${m} мес — ${rub(Math.ceil(p.price/m))}</span>`).join('')}</div></div>`:'<div class="box">Для этой модели рассрочка недоступна — оплата картой или при получении.</div>'}
  <div><b style="font-size:15px">Размер (RU)</b><div class="sizes" style="margin-top:8px;grid-template-columns:repeat(auto-fill,minmax(48px,1fr))">${SZ.map(z=>`<button class="chip" data-psize="${z}" aria-pressed="${sz===z}" ${p.sizes.includes(z)?'':'disabled style="opacity:.3;text-decoration:line-through"'}>${z}</button>`).join('')}</div></div>
- <div class="meta">Цвет: ${p.color} · Материал: ${p.mat||'уточняется'}</div>
+ ${p.desc?`<p class="desc">${p.desc}</p>`:''}
+ <div class="meta">${p.color?'Цвет: '+p.color+' · ':''}Материал: ${p.mat||'уточняется'}</div>
  <div class="row"><button class="btn" data-add="${p.id}" ${sz&&p.price?'':'disabled'}>${!p.price?'Скоро в продаже':sz?'В корзину · размер '+sz:'Выберите размер'}</button><button class="btn alt" data-fav="${p.id}" aria-pressed="${fav}" style="flex:none;width:52px;padding:0" aria-label="В избранное">${ico.heart.replace('class="i"',`class="i" style="${fav?'fill:var(--acc);stroke:var(--acc)':''}"`)}</button></div>
  </div></div>`;
  if(!$('pd').open)$('pd').showModal();
@@ -422,13 +442,139 @@ $('cart').addEventListener('submit',e=>e.preventDefault());
 $('cart').addEventListener('click',e=>{if(e.target.id==='wa'&&WA&&HOST?.openLink){e.preventDefault();try{HOST.openLink(e.target.href)}catch(x){location.href=e.target.href}}
  if(e.target.id==='wa'&&WA)$('waNote').textContent='Сообщение открыто в WhatsApp. Если не отправили — нажмите кнопку ещё раз. После подтверждения продавцом корзину можно очистить.'});
 
+// ---- админ: добавление и правка товаров (открыть: #admin или 5 нажатий на логотип) ----
+// Пишет прямо в хранилище GitHub zuma-store/zuma ключом доступа админа (хранится только на его устройстве).
+// После сохранения GitHub сам меняет фон у нового фото и обновляет сайт (~2–3 мин).
+const API='https://api.github.com/repos/zuma-store/zuma';
+const A={view:'list',items:[],sha:'',e:null,img:null,rect:null,busy:false,msg:'',err:false,del:null};
+const tok=()=>ls.get('admtok','');
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function gh(path,opt={}){
+ const r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(r.status===401?'Ключ не подходит или истёк':r.status===403?'У ключа нет права записи':j.message||'Ошибка '+r.status);
+ return j}
+const put=(path,content,message,sha)=>gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message,content,branch:'main',...(sha?{sha}:{})})});
+async function loadItems(){const j=await gh('/contents/products.json?ref=main');A.sha=j.sha;A.items=JSON.parse(unb64(j.content))}
+const opts=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
+function admRender(){
+ const e=A.e,msg=A.msg?`<div class="msg ${A.err?'err':''}">${esc(A.msg)}</div>`:'';
+ let h;
+ if(A.view==='login')h=`<h2>Вход администратора</h2>
+  <p class="note">Вставьте ключ доступа GitHub для хранилища zuma-store/zuma (право Contents: Read and write). Ключ сохранится только на этом устройстве.</p>
+  <label class="f">Ключ доступа<input id="admTok" type="password" autocomplete="off"></label>
+  <button class="btn" data-adm="login" ${A.busy?'disabled':''}>Войти</button>${msg}`;
+ else if(A.view==='list')h=`<h2>Товары</h2>${msg}
+  <button class="btn" data-adm="new">+ Добавить товар</button>
+  ${A.items.map(p=>`<div class="ar"><div class="pic">${p.photo?`<img src="photos/${esc(p.photo)}.jpg" data-orig="photos/original/${esc(p.photo)}.jpg" alt="">`:''}</div>
+   <div><h3>${esc(p.name)}${p.hidden?' · скрыт':''}</h3><div class="meta">${p.price?rub(+p.price):'без цены'} · ${T[p.type]||''}</div></div>
+   <div class="row">${A.del===p.id?`<button class="btn sm warn" data-adm="del2" data-id="${esc(p.id)}">Удалить?</button><button class="btn alt sm" data-adm="nodel">Нет</button>`:
+   `<button class="btn alt sm" data-adm="edit" data-id="${esc(p.id)}">Изменить</button><button class="btn alt sm" data-adm="del" data-id="${esc(p.id)}">✕</button>`}</div></div>`).join('')||'<p class="note">Товаров пока нет.</p>'}
+  <button class="btn alt" data-adm="reload">Обновить магазин</button>
+  <button class="btn alt sm" data-adm="logout">Выйти из админки на этом устройстве</button>`;
+ else{const s=e.sizes||[];h=`<h2>${e.id?'Изменить товар':'Новый товар'}</h2>
+  <label class="f">Название<input id="aName" value="${esc(e.name)}" placeholder="Например: Ботильоны на каблуке"></label>
+  <div class="two"><label class="f">Вид<select id="aType">${opts(T,e.type)}</select></label><label class="f">Сезон<select id="aSeason">${opts(S,e.season)}</select></label></div>
+  <div class="two"><label class="f">Цена, ₽<input id="aPrice" type="number" inputmode="numeric" min="0" value="${e.price||''}"></label><label class="f">Скидка, %<input id="aDisc" type="number" inputmode="numeric" min="0" max="90" value="${e.disc||0}"></label></div>
+  <div class="two"><label class="f">Размеры с<select id="aSz0">${SZALL.map(z=>`<option ${z==(s[0]||36)?'selected':''}>${z}</option>`).join('')}</select></label><label class="f">по<select id="aSz1">${SZALL.map(z=>`<option ${z==(s.at(-1)||41)?'selected':''}>${z}</option>`).join('')}</select></label></div>
+  <div class="two"><label class="f">Рассрочка<select id="aInst">${opts({0:'Нет',4:'4 мес',6:'6 мес',10:'10 мес'},e.inst||0)}</select></label><label class="f">Цвет<input id="aColor" value="${esc(e.color)}"></label></div>
+  <label class="f">Материал<input id="aMat" value="${esc(e.mat)}"></label>
+  <label class="f">Описание<textarea id="aDesc" placeholder="Особенности модели, посадка, высота каблука…">${esc(e.desc)}</textarea></label>
+  <label class="sw">Новинка<input type="checkbox" id="aNew" ${e.isNew?'checked':''}></label>
+  <label class="sw">Скрыть из магазина<input type="checkbox" id="aHide" ${e.hidden?'checked':''}></label>
+  <b style="font-size:15px">Фото</b>
+  <span class="btn alt file">${A.img||e.photo?'Заменить фото':'Выбрать фото'}<input id="aPhoto" type="file" accept="image/*"></span>
+  ${A.img?`<canvas id="aCv" width="${A.img.w}" height="${A.img.h}"></canvas><p class="note">Фон заменится автоматически. Если на фото есть лишние предметы, можно обвести обувь рамкой — проведите пальцем от угла до угла (необязательно). ${A.rect?'<button class="btn alt sm" data-adm="norect">Убрать рамку</button>':''}</p>`:
+   e.photo?`<div class="pic" style="width:160px;border-radius:12px"><img src="photos/${esc(e.photo)}.jpg" data-orig="photos/original/${esc(e.photo)}.jpg" alt=""></div>`:''}
+  ${msg}
+  <div class="row"><button class="btn" data-adm="save" ${A.busy?'disabled':''}>${A.busy?'Сохраняю…':'Сохранить'}</button><button class="btn alt" data-adm="back">Назад</button></div>`}
+ $('adm').innerHTML=`<div class="in"><button class="x" data-close aria-label="Закрыть">×</button>${h}</div>`;
+ if(A.img)drawCv();
+}
+function drawCv(){
+ const c=$('aCv');if(!c)return;const x=c.getContext('2d'),r=A.rect;
+ x.drawImage(A.img.bmp,0,0,c.width,c.height);
+ if(r){x.fillStyle='rgba(0,0,0,.45)';x.beginPath();x.rect(0,0,c.width,c.height);x.rect(r[0],r[1],r[2]-r[0],r[3]-r[1]);x.fill('evenodd');
+  x.strokeStyle='#ff4f8b';x.lineWidth=Math.max(3,c.width/200);x.strokeRect(r[0],r[1],r[2]-r[0],r[3]-r[1])}
+}
+async function prepPhoto(file){
+ const bmp=await createImageBitmap(file,{imageOrientation:'from-image'}).catch(()=>createImageBitmap(file));
+ const k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+ const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+ const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));
+ A.img={bmp:c,w,h,b64:b64(new Uint8Array(await blob.arrayBuffer()))};A.rect=null;
+}
+function readForm(){
+ const v=id=>$(id).value.trim(),a=+v('aSz0'),b=+v('aSz1'),sizes=[];for(let z=Math.min(a,b);z<=Math.max(a,b);z++)sizes.push(z);
+ return{...A.e,name:v('aName'),type:v('aType'),season:v('aSeason'),price:Math.round(+v('aPrice'))||0,disc:Math.min(90,Math.max(0,Math.round(+v('aDisc'))||0)),
+  inst:+v('aInst'),sizes,color:v('aColor'),mat:v('aMat'),desc:$('aDesc').value.trim(),isNew:$('aNew').checked,hidden:$('aHide').checked}}
+async function admSave(){
+ const e=readForm();A.e=e;
+ if(!e.name){A.msg='Укажите название';A.err=true;return admRender()}
+ if(!e.price){A.msg='Укажите цену';A.err=true;return admRender()}
+ if(!A.img&&!e.photo){A.msg='Добавьте фото';A.err=true;return admRender()}
+ A.busy=true;A.msg='';admRender();
+ try{
+  if(A.img){e.photo='p'+Date.now().toString(36);e.rect=A.rect?A.rect.map(Math.round):null;
+   await put('photos/original/'+e.photo+'.jpg',A.img.b64,'Фото: '+e.name)}
+  await loadItems();
+  if(!e.id)e.id='p'+Date.now().toString(36);
+  const i=A.items.findIndex(x=>x.id===e.id);i<0?A.items.unshift(e):A.items[i]=e;
+  await put('products.json',b64(new TextEncoder().encode(JSON.stringify(A.items,null,1))),(i<0?'Новый товар: ':'Изменён товар: ')+e.name,A.sha);
+  await loadItems();
+  A.view='list';A.img=null;A.e=null;A.err=false;
+  A.msg='Сохранено. Через 2–3 минуты товар появится в магазине'+(e.photo?' с фото на едином фоне':'')+'. Потом нажмите «Обновить магазин».';
+ }catch(x){A.msg='Не сохранилось: '+x.message;A.err=true}
+ A.busy=false;admRender();
+}
+async function admOpen(){
+ if(!$('adm').open)$('adm').showModal();
+ if(!tok()){A.view='login';return admRender()}
+ A.view='list';A.msg='Загружаю товары…';A.err=false;admRender();
+ try{await loadItems();A.msg=''}catch(x){if(/Ключ/.test(x.message)){A.view='login'}A.msg=x.message;A.err=true}
+ admRender();
+}
+$('adm').addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm,id=b.dataset.id;
+ if(a==='login'){const t=$('admTok').value.trim();if(!t)return;ls.set('admtok',t);A.busy=true;A.msg='Проверяю ключ…';A.err=false;admRender();
+  try{const j=await gh('');if(!j.permissions?.push)throw new Error('У ключа нет права записи в zuma-store/zuma');A.busy=false;return admOpen()}
+  catch(x){ls.set('admtok','');A.view='login';A.msg=x.message;A.err=true;A.busy=false;admRender()}}
+ else if(a==='new'){A.e={type:'pump',season:'all',sizes:[36,37,38,39,40,41]};A.img=null;A.rect=null;A.msg='';A.view='edit';admRender()}
+ else if(a==='edit'){A.e={...A.items.find(x=>x.id===id)};A.img=null;A.rect=null;A.msg='';A.view='edit';admRender()}
+ else if(a==='back'){A.view='list';A.msg='';admRender()}
+ else if(a==='save')admSave();
+ else if(a==='norect'){A.e=readForm();A.rect=null;admRender()}
+ else if(a==='del'){A.del=id;admRender()}
+ else if(a==='nodel'){A.del=null;admRender()}
+ else if(a==='del2'){A.del=null;A.busy=true;A.msg='Удаляю…';A.err=false;admRender();
+  try{await loadItems();const p=A.items.find(x=>x.id===id);A.items=A.items.filter(x=>x.id!==id);
+   await put('products.json',b64(new TextEncoder().encode(JSON.stringify(A.items,null,1))),'Удалён товар: '+(p?.name||id),A.sha);await loadItems();
+   A.msg='Удалено. Из магазина товар пропадёт через 2–3 минуты.'}catch(x){A.msg='Не удалилось: '+x.message;A.err=true}
+  A.busy=false;admRender()}
+ else if(a==='reload')location.reload();
+ else if(a==='logout'){ls.set('admtok','');$('adm').close()}
+});
+$('adm').addEventListener('change',async ev=>{
+ if(ev.target.id!=='aPhoto'||!ev.target.files[0])return;
+ A.e=readForm();A.msg='Готовлю фото…';A.err=false;admRender();
+ try{await prepPhoto(ev.target.files[0]);A.msg=''}catch(x){A.msg='Не удалось открыть фото';A.err=true}
+ admRender();
+});
+{let d=null;const pt=ev=>{const c=$('aCv'),r=c.getBoundingClientRect();return[(ev.clientX-r.left)*c.width/r.width,(ev.clientY-r.top)*c.height/r.height]};
+ $('adm').addEventListener('pointerdown',ev=>{if(ev.target.id!=='aCv')return;ev.target.setPointerCapture(ev.pointerId);d=pt(ev)});
+ $('adm').addEventListener('pointermove',ev=>{if(!d||ev.target.id!=='aCv')return;const p=pt(ev);A.rect=[Math.min(d[0],p[0]),Math.min(d[1],p[1]),Math.max(d[0],p[0]),Math.max(d[1],p[1])];drawCv()});
+ $('adm').addEventListener('pointerup',()=>{if(!d)return;d=null;if(A.rect&&(A.rect[2]-A.rect[0]<20||A.rect[3]-A.rect[1]<20))A.rect=null;A.e=readForm();admRender()});}
+{let n=0,t=0;document.querySelector('header .logo').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;admOpen()}})}
+addEventListener('hashchange',()=>{if(location.hash==='#admin')admOpen()});
+
 function start(d){
  st.form={...ls.get('form',{})};
  st.cart=ls.get('cart',[]).filter(c=>byId(c.id));st.fav=ls.get('fav',[]).filter(byId);st.f={...F0(),...ls.get('f',{})};
  st.f.t=st.f.t.filter(k=>TYPES.includes(k));st.f.s=st.f.s.filter(k=>SEAS.includes(k));st.f.max=Math.min(st.f.max,PMAX);
  if(d&&d.f){Object.assign(st,d)}
  render();
- if(st.open)openProduct(st.open);else if(st.cartOpen)openCart();
+ if(location.hash==='#admin')admOpen();else if(st.open)openProduct(st.open);else if(st.cartOpen)openCart();
 }
 window.claude?.hot?.snapshot?.(()=>({f:st.f,cart:st.cart,fav:st.fav,form:st.form,open:st.open,psize:st.psize,cartOpen:st.cartOpen}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

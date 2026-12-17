@@ -1,0 +1,4 @@
+[
+ {"id":"r1","name":"Туфли с ремешками, квадратный мыс","type":"pump","season":"demi","price":7500,"disc":0,"inst":0,"sizes":[38,39,40,41,42,43],"color":"шоколад","mat":"замша","desc":"","isNew":false,"photo":"zuma-001","rect":[60,490,820,930]},
+ {"id":"r2","name":"Босоножки на плетёной платформе","type":"sandal","season":"summer","price":4500,"disc":0,"inst":0,"sizes":[38,39,40,41,42,43],"color":"чёрный","mat":"","desc":"","isNew":false,"photo":"zuma-002","rect":[130,510,800,960]}
+]
