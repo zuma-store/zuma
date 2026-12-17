@@ -1,0 +1,79 @@
+name: Магазин — фото и сайт
+
+# Запускается при каждом изменении в main (например, админ добавил товар в приложении):
+# меняет фон у новых фото и выкладывает сайт на GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Модели (кэш)
+        uses: actions/cache@v6
+        with:
+          path: ~/zuma-models
+          key: zuma-models-v2
+
+      - name: Заменить фон у новых фото
+        env:
+          MODEL: /home/runner/zuma-models/isnet-general-use.onnx
+          YOLO: /home/runner/zuma-models/yolov8m-oiv7.pt
+        run: |
+          mkdir -p ~/zuma-models
+          [ -f "$MODEL" ] || curl -sSL -o "$MODEL" https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
+          [ -f "$YOLO" ] || curl -sSL -o "$YOLO" https://github.com/ultralytics/assets/releases/download/v8.4.0/yolov8m-oiv7.pt
+          if python - <<'EOF'
+          import json, os, sys
+          todo = [p for p in json.load(open("products.json", encoding="utf-8"))
+                  if p.get("photo") and os.path.exists(f"photos/original/{p['photo']}.jpg")
+                  and not os.path.exists(f"photos/{p['photo']}.jpg")]
+          sys.exit(0 if todo else 1)
+          EOF
+          then
+            pip install --quiet torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            pip install --quiet ultralytics onnxruntime pillow numpy scipy
+            python scripts/process.py
+          else
+            echo "Новых фото нет"
+          fi
+
+      - name: Сохранить готовые фото в хранилище
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add photos/*.jpg
+          if ! git diff --cached --quiet; then
+            git commit -m "Фото: фон заменён"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - id: deploy
+        uses: actions/deploy-pages@v5
