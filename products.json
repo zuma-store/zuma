@@ -1,6 +1,26 @@
 [
  {
   "type": "ankle",
+  "season": "demi",
+  "sizes": [
+   39,
+   40
+  ],
+  "name": "Ботильоны на каблуке",
+  "price": 11200,
+  "disc": 0,
+  "inst": 0,
+  "color": "Коричневый",
+  "mat": "Кожа +замша",
+  "desc": "Имитация рептилий с замшей , удобная колодка",
+  "isNew": true,
+  "hidden": false,
+  "photo": "pmxxe40kh",
+  "rect": null,
+  "id": "pmxxe45nn"
+ },
+ {
+  "type": "ankle",
   "season": "all",
   "sizes": [
    36,
