@@ -1,5 +1,27 @@
 [
  {
+  "type": "boot",
+  "season": "winter",
+  "sizes": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "name": "Полусапожки",
+  "price": 13200,
+  "disc": 0,
+  "inst": 0,
+  "color": "Коричневый",
+  "mat": "Кожа",
+  "desc": "Гладкая мягкая кожа, тёплые новинки сезона.",
+  "isNew": true,
+  "hidden": false,
+  "photo": "pmxxeuhii",
+  "rect": null,
+  "id": "pmxxeup4q"
+ },
+ {
   "type": "ankle",
   "season": "winter",
   "sizes": [
