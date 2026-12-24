@@ -91,6 +91,17 @@ select{height:44px;border:1px solid var(--line);border-radius:10px;background:va
 .adm .msg.err{color:#b3261e}
 .adm .file{position:relative;overflow:hidden}
 .adm .file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.adm.wide{width:min(1100px,100%)}
+.adm h3{font-size:16px}
+.adm .tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.adm .tb{border-collapse:collapse;width:100%;font-size:14px}
+.adm .tb th,.adm .tb td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.adm .tb th{font-size:12.5px;font-weight:600;color:var(--mut)}
+.adm .tb tr:last-child td{border-bottom:0}
+.adm .tb .n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm .tb .nw{white-space:nowrap}
+.adm .qs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px}
+.adm [hidden]{display:none}
 .adm .voice{background:var(--soft);border-radius:12px;padding:12px;display:grid;gap:8px}
 .adm .voice textarea{min-height:70px}
 .tags{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
@@ -454,11 +465,11 @@ const cleanTok=s=>String(s||'').replace(/[^A-Za-z0-9_]/g,'');
 const tok=()=>cleanTok(ls.get('admtok',''));
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
 const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-async function gh(path,opt={}){
- let r;try{r=await fetch(API+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}
+async function gh(path,opt={},base=API){
+ let r;try{r=await fetch(base+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+tok(),Accept:'application/vnd.github+json'}})}
  catch(x){throw new Error('Нет связи с GitHub. Проверьте интернет и попробуйте ещё раз.')}
  const j=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(r.status===401?'Ключ не подходит или истёк':r.status===403?'У ключа нет права записи':j.message||'Ошибка '+r.status);
+ if(!r.ok)throw Object.assign(new Error(r.status===401?'Ключ не подходит или истёк':r.status===403?'У ключа нет права записи':j.message||'Ошибка '+r.status),{status:r.status});
  return j}
 const put=(path,content,message,sha)=>gh('/contents/'+path,{method:'PUT',body:JSON.stringify({message,content,branch:'main',...(sha?{sha}:{})})});
 async function loadItems(){const j=await gh('/contents/products.json?ref=main');A.sha=j.sha;A.items=JSON.parse(unb64(j.content))}
@@ -472,12 +483,14 @@ function admRender(){
   <button class="btn" data-adm="login" ${A.busy?'disabled':''}>Войти</button>${msg}`;
  else if(A.view==='list')h=`<h2>Товары</h2>${msg}
   <button class="btn" data-adm="new">+ Добавить товар</button>
+  <button class="btn alt" data-acc="open" ${A.busy?'disabled':''}>Продажи и остатки</button>
   ${A.items.map(p=>`<div class="ar"><div class="pic">${p.photo?`<img src="photos/${esc(p.photo)}.jpg" data-orig="photos/original/${esc(p.photo)}.jpg" alt="">`:''}</div>
    <div><h3>${esc(p.name)}${p.hidden?' · скрыт':''}</h3><div class="meta">${p.price?rub(+p.price):'без цены'} · ${T[p.type]||''}</div></div>
    <div class="row">${A.del===p.id?`<button class="btn sm warn" data-adm="del2" data-id="${esc(p.id)}">Удалить?</button><button class="btn alt sm" data-adm="nodel">Нет</button>`:
    `<button class="btn alt sm" data-adm="edit" data-id="${esc(p.id)}">Изменить</button><button class="btn alt sm" data-adm="del" data-id="${esc(p.id)}">✕</button>`}</div></div>`).join('')||'<p class="note">Товаров пока нет.</p>'}
   <button class="btn alt" data-adm="reload">Обновить магазин</button>
   <button class="btn alt sm" data-adm="logout">Выйти из админки на этом устройстве</button>`;
+ else if(ACC[A.view])h=ACC[A.view]();
  else{const s=e.sizes||[];h=`<h2>${e.id?'Изменить товар':'Новый товар'}</h2>
   <div class="voice"><b style="font-size:15px">Заполнить голосом</b>
    <p class="note">${SR?'Нажмите «Говорить»':'Нажмите в поле ниже и включите микрофон на клавиатуре телефона'} и скажите всё подряд, например: «Босоножки на платформе, сезон лето, цена 4500, скидка 10 процентов, размеры с 36 по 41, рассрочка 6 месяцев, цвет чёрный, материал кожа, описание мягкая стелька». Поля заполнятся сами — проверьте их перед сохранением.</p>
@@ -498,6 +511,7 @@ function admRender(){
    e.photo?`<div class="pic" style="width:160px;border-radius:12px"><img src="photos/${esc(e.photo)}.jpg" data-orig="photos/original/${esc(e.photo)}.jpg" alt=""></div>`:''}
   ${msg}
   <div class="row"><button class="btn" data-adm="save" ${A.busy?'disabled':''}>${A.busy?'Сохраняю…':'Сохранить'}</button><button class="btn alt" data-adm="back">Назад</button></div>`}
+ $('adm').classList.toggle('wide',A.view==='acc');
  $('adm').innerHTML=`<div class="in"><button class="x" data-close aria-label="Закрыть">×</button>${h}</div>`;
  if(A.img)drawCv();
 }
@@ -656,6 +670,108 @@ $('adm').addEventListener('change',async ev=>{
  $('adm').addEventListener('pointerdown',ev=>{if(ev.target.id!=='aCv')return;ev.target.setPointerCapture(ev.pointerId);d=pt(ev)});
  $('adm').addEventListener('pointermove',ev=>{if(!d||ev.target.id!=='aCv')return;const p=pt(ev);A.rect=[Math.min(d[0],p[0]),Math.min(d[1],p[1]),Math.max(d[0],p[0]),Math.max(d[1],p[1])];drawCv()});
  $('adm').addEventListener('pointerup',()=>{if(!d)return;d=null;if(A.rect&&(A.rect[2]-A.rect[0]<20||A.rect[3]-A.rect[1]<20))A.rect=null;A.e=readForm();admRender()});}
+// ---- учёт: остатки по парам и продажи (только для админа) ----
+// Данные о покупателях и выручке лежат в ЗАКРЫТОМ хранилище zuma-store/zuma-data (sales.json), не в публичном zuma.
+const DAPI='https://api.github.com/repos/zuma-store/zuma-data';
+const DB={stock:{},sales:[],sha:null,s:null,pid:null,del:null,no:false};
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const dmy=s=>String(s||'').split('-').reverse().join('.');
+// acc-calc-start
+const nowPrice=p=>Math.round((+p.price||0)*(1-(+p.disc||0)/100)/10)*10;
+const pairs=o=>Object.values(o||{}).reduce((a,n)=>a+(+n||0),0);
+const saleSum=s=>s.price*s.qty,saleDebt=s=>s.inst?saleSum(s)-(s.down||0):0;
+function accTotals(items,stock,sales){
+ const rows=items.map(p=>{const n=pairs(stock[p.id]),mine=sales.filter(s=>s.pid===p.id);
+  return{p,known:!!stock[p.id],n,sum:n*nowPrice(p),soldN:mine.reduce((a,s)=>a+s.qty,0),soldSum:mine.reduce((a,s)=>a+saleSum(s),0)}});
+ return{rows,stockN:rows.reduce((a,r)=>a+r.n,0),stockSum:rows.reduce((a,r)=>a+r.sum,0),
+  soldN:sales.reduce((a,s)=>a+s.qty,0),soldSum:sales.reduce((a,s)=>a+saleSum(s),0),debt:sales.reduce((a,s)=>a+saleDebt(s),0)}}
+// Меняет остаток: dir=-1 продажа, +1 возврат. Если остаток размера не заведён, продажа записывается без списания.
+function moveStock(stock,s,dir){
+ const st=stock[s.pid];
+ if(dir>0){if(s.moved)(stock[s.pid]=st||{})[s.size]=(+(st||{})[s.size]||0)+s.qty;return}
+ if(!st||st[s.size]===undefined){s.moved=false;return}
+ if(st[s.size]<s.qty)throw new Error('В наличии только '+st[s.size]+' пар размера '+s.size+'. Исправьте количество или остатки.');
+ st[s.size]-=s.qty;s.moved=true}
+// acc-calc-end
+async function loadAcc(){
+ let r;try{r=await gh('',{},DAPI)}catch(x){if(x.status===404||x.status===403){DB.no=true;return}throw x}
+ if(!r.private)throw new Error('Хранилище zuma-data открыто для всех. Сделайте его закрытым (Private), иначе данные покупателей будут видны всем.');
+ DB.no=false;
+ try{const j=await gh('/contents/sales.json?ref=main',{},DAPI),v=JSON.parse(unb64(j.content));DB.sha=j.sha;DB.stock=v.stock||{};DB.sales=v.sales||[]}
+ catch(x){if(x.status!==404)throw x;DB.sha=null;DB.stock={};DB.sales=[]}}
+async function saveAcc(message){
+ const j=await gh('/contents/sales.json',{method:'PUT',body:JSON.stringify({message,branch:'main',...(DB.sha?{sha:DB.sha}:{}),
+  content:b64(new TextEncoder().encode(JSON.stringify({stock:DB.stock,sales:DB.sales},null,1)))})},DAPI);
+ DB.sha=j.content.sha}
+const admMsg=()=>A.msg?`<div class="msg ${A.err?'err':''}">${esc(A.msg)}</div>`:'';
+const ACC={
+ acc(){
+  if(DB.no)return`<h2>Продажи и остатки</h2><div class="msg">Нет доступа к закрытому хранилищу <b>zuma-data</b>. На GitHub откройте свой ключ ZUMA → Edit → Repository access, добавьте zuma-store/zuma-data и сохраните. Затем нажмите «Проверить снова».</div>${admMsg()}
+   <div class="row"><button class="btn" data-acc="open">Проверить снова</button><button class="btn alt" data-adm="back">Назад</button></div>`;
+  const t=accTotals(A.items,DB.stock,DB.sales),none=t.rows.filter(r=>!r.known).length,dis=A.busy?'disabled':'';
+  return`<h2>Продажи и остатки</h2>${admMsg()}
+  <div class="tw"><table class="tb"><thead><tr><th>Итого</th><th class="n">Пар</th><th class="n">Сумма</th></tr></thead><tbody>
+   <tr><td>Продано</td><td class="n">${t.soldN}</td><td class="n"><b>${rub(t.soldSum)}</b></td></tr>
+   <tr><td>В наличии</td><td class="n">${t.stockN}</td><td class="n"><b>${rub(t.stockSum)}</b></td></tr>
+   <tr><td>Осталось получить по рассрочке</td><td></td><td class="n">${rub(t.debt)}</td></tr></tbody></table></div>
+  ${none?`<p class="note">Остатки не указаны у товаров: ${none}. В сумму наличия они пока не входят.</p>`:''}
+  <div class="row"><button class="btn" data-acc="sell" ${dis}>+ Записать продажу</button><button class="btn alt" data-adm="back">Назад</button></div>
+  <h3>Товары</h3>
+  <div class="tw"><table class="tb"><thead><tr><th>Товар</th><th class="n">Цена</th><th class="n">В наличии, пар</th><th class="n">На сумму</th><th class="n">Продано, пар</th><th class="n">Продано на</th><th></th></tr></thead><tbody>
+  ${t.rows.map(r=>`<tr><td>${esc(r.p.name)}</td><td class="n">${rub(nowPrice(r.p))}</td><td class="n">${r.known?r.n:'не указано'}</td><td class="n">${r.known?rub(r.sum):'—'}</td><td class="n">${r.soldN}</td><td class="n">${rub(r.soldSum)}</td>
+   <td><button class="btn alt sm" data-acc="stock" data-id="${esc(r.p.id)}" ${dis}>Остатки</button></td></tr>`).join('')}</tbody></table></div>
+  <h3>Продажи</h3>
+  ${DB.sales.length?`<div class="tw"><table class="tb"><thead><tr><th>Продано, дата</th><th>Товар</th><th class="n">Размер</th><th class="n">Пар</th><th class="n">Сумма</th><th>Кому продали</th><th>В рассрочку</th><th class="n">Первый взнос</th><th class="n">Осталось</th><th></th></tr></thead><tbody>
+  ${[...DB.sales].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>`<tr><td>${esc(dmy(s.date))}</td><td>${esc(s.name)}</td><td class="n">${s.size}</td><td class="n">${s.qty}</td><td class="n">${rub(saleSum(s))}</td><td>${esc(s.buyer)||'—'}</td><td>${s.inst?'Да':'Нет'}</td><td class="n">${s.inst?rub(s.down||0):'—'}</td><td class="n">${s.inst?rub(saleDebt(s)):'—'}</td>
+   <td class="nw">${DB.del===s.id?`<button class="btn sm warn" data-acc="del2" data-id="${esc(s.id)}">Удалить?</button> <button class="btn alt sm" data-acc="nodel">Нет</button>`:`<button class="btn alt sm" data-acc="sedit" data-id="${esc(s.id)}" ${dis}>Изменить</button> <button class="btn alt sm" data-acc="del" data-id="${esc(s.id)}" aria-label="Удалить продажу" ${dis}>✕</button>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Продаж пока нет.</p>'}`},
+ stock(){
+  const p=A.items.find(x=>x.id===DB.pid),st=DB.stock[DB.pid]||{},zs=[...new Set([...(p.sizes||[]),...Object.keys(st)].map(Number))].sort((a,b)=>a-b);
+  return`<h2>Остатки: ${esc(p.name)}</h2><p class="note">Сколько пар каждого размера есть сейчас. При записи продажи остаток уменьшается сам.</p>
+  <div class="qs">${zs.map(z=>`<label class="f">${z}<input data-z="${z}" type="number" inputmode="numeric" min="0" value="${st[z]??''}" placeholder="0"></label>`).join('')}</div>${admMsg()}
+  <div class="row"><button class="btn" data-acc="stsave" ${A.busy?'disabled':''}>${A.busy?'Сохраняю…':'Сохранить'}</button><button class="btn alt" data-acc="list">Назад</button></div>`},
+ sale(){
+  const s=DB.s,p=A.items.find(x=>x.id===s.pid),st=DB.stock[s.pid]||{},zs=[...new Set([...(p?.sizes||[]),...Object.keys(st).map(Number),...(s.size?[s.size]:[])])].sort((a,b)=>a-b);
+  return`<h2>${s.id?'Изменить продажу':'Новая продажа'}</h2>
+  <label class="f">Товар<select id="sPid">${p?'':`<option value="${esc(s.pid)}" selected>${esc(s.name)} (удалён из магазина)</option>`}${A.items.map(x=>`<option value="${esc(x.id)}" ${x.id===s.pid?'selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <div class="two"><label class="f">Размер<select id="sSize">${zs.map(z=>`<option value="${z}" ${z===s.size?'selected':''}>${z}${st[z]===undefined?'':' (есть '+st[z]+')'}</option>`).join('')}</select></label><label class="f">Пар<input id="sQty" type="number" inputmode="numeric" min="1" value="${s.qty}"></label></div>
+  <div class="two"><label class="f">Цена за пару, ₽<input id="sPrice" type="number" inputmode="numeric" min="0" value="${s.price||''}"></label><label class="f">Дата продажи<input id="sDate" type="date" value="${esc(s.date)}"></label></div>
+  <label class="f">Кому продали<input id="sBuyer" value="${esc(s.buyer)}" placeholder="Имя, телефон" autocomplete="off"></label>
+  <label class="sw">Взято в рассрочку<input type="checkbox" id="sInst" ${s.inst?'checked':''}></label>
+  <label class="f" id="sDownL" ${s.inst?'':'hidden'}>Первоначальный взнос, ₽<input id="sDown" type="number" inputmode="numeric" min="0" value="${s.down||''}" placeholder="0"></label>${admMsg()}
+  <div class="row"><button class="btn" data-acc="ssave" ${A.busy?'disabled':''}>${A.busy?'Сохраняю…':'Сохранить'}</button><button class="btn alt" data-acc="list">Назад</button></div>`}};
+function readSale(){
+ const v=id=>$(id).value.trim(),pid=v('sPid'),p=A.items.find(x=>x.id===pid);
+ return{...DB.s,pid,name:p?p.name:DB.s.name,size:+v('sSize'),qty:Math.round(+v('sQty'))||0,price:Math.round(+v('sPrice'))||0,date:v('sDate'),buyer:v('sBuyer'),
+  inst:$('sInst').checked,down:$('sInst').checked?Math.round(+v('sDown'))||0:0}}
+// Общая обёртка: свежие данные → правка → запись. При ошибке форма остаётся заполненной.
+async function accDo(okMsg,commit,fn){
+ A.busy=true;A.msg='';A.err=false;admRender();
+ try{await loadAcc();if(DB.no)throw new Error('Нет доступа к хранилищу zuma-data');fn();await saveAcc(commit);A.view='acc';A.msg=okMsg}
+ catch(x){A.err=true;A.msg='Не сохранилось: '+x.message}
+ A.busy=false;admRender()}
+$('adm').addEventListener('click',async ev=>{
+ const b=ev.target.closest('[data-acc]');if(!b||A.busy)return;const a=b.dataset.acc,id=b.dataset.id;A.msg='';A.err=false;
+ if(a==='open'){A.busy=true;A.msg='Загружаю учёт…';admRender();try{await loadItems();await loadAcc();A.view='acc';A.msg=''}catch(x){A.msg=x.message;A.err=true}A.busy=false;admRender()}
+ else if(a==='list'){A.view='acc';admRender()}
+ else if(a==='stock'){DB.pid=id;A.view='stock';admRender()}
+ else if(a==='stsave'){const o={};document.querySelectorAll('#adm [data-z]').forEach(i=>o[i.dataset.z]=Math.max(0,Math.round(+i.value)||0));const pid=DB.pid;
+  await accDo('Остатки сохранены.','Остатки',()=>{DB.stock[pid]=o})}
+ else if(a==='sell'){const p=A.items[0];if(!p){A.msg='Сначала добавьте товар';A.err=true;return admRender()}
+  DB.s={pid:p.id,name:p.name,size:p.sizes?.[0],qty:1,price:nowPrice(p),date:today(),buyer:'',inst:false,down:0};A.view='sale';admRender()}
+ else if(a==='sedit'){DB.s={...DB.sales.find(x=>x.id===id)};A.view='sale';admRender()}
+ else if(a==='ssave'){const s=DB.s=readSale(),bad=!s.size?'Выберите размер':s.qty<1?'Укажите количество пар':!s.price?'Укажите цену':!s.date?'Укажите дату':s.down<0||s.down>saleSum(s)?'Первоначальный взнос больше суммы продажи':'';
+  if(bad){A.msg=bad;A.err=true;return admRender()}
+  await accDo('Продажа сохранена.','Продажа',()=>{const n={...s},i=n.id?DB.sales.findIndex(x=>x.id===n.id):-1;
+   if(n.id&&i<0)throw new Error('эта продажа уже удалена');
+   if(i>=0)moveStock(DB.stock,DB.sales[i],1);moveStock(DB.stock,n,-1);
+   if(i>=0)DB.sales[i]=n;else{n.id='s'+Date.now().toString(36);DB.sales.push(n)}})}
+ else if(a==='del'){DB.del=id;admRender()}
+ else if(a==='nodel'){DB.del=null;admRender()}
+ else if(a==='del2'){DB.del=null;await accDo('Продажа удалена, пары вернулись в остаток.','Удалена продажа',()=>{const i=DB.sales.findIndex(x=>x.id===id);if(i<0)return;moveStock(DB.stock,DB.sales[i],1);DB.sales.splice(i,1)})}
+});
+$('adm').addEventListener('change',ev=>{
+ if(ev.target.id==='sInst')$('sDownL').hidden=!ev.target.checked;
+ else if(ev.target.id==='sPid'){const p=A.items.find(x=>x.id===ev.target.value);DB.s=readSale();if(p){DB.s.price=nowPrice(p);DB.s.size=p.sizes?.[0]}A.msg='';admRender()}});
 {let n=0,t=0;document.querySelector('header .logo').addEventListener('click',()=>{const now=Date.now();n=now-t<700?n+1:1;t=now;if(n>=5){n=0;admOpen()}})}
 addEventListener('hashchange',()=>{if(location.hash==='#admin')admOpen()});
 
